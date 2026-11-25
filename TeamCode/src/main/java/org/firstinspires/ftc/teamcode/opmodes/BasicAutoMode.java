@@ -32,7 +32,9 @@ package org.firstinspires.ftc.teamcode.opmodes;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.mechanisms.MecanumDrive;
@@ -64,14 +66,22 @@ import org.firstinspires.ftc.teamcode.mechanisms.MecanumDrive;
  */
 
 @Autonomous(name="Robot: Auto Drive By Encoder", group="Robot")
-@Disabled
+//@Disabled
 public class BasicAutoMode extends LinearOpMode {
 
     /* Declare OpMode members. */
     MecanumDrive drive = new MecanumDrive();  // create an instance of our MecanumDrive class
-    private DcMotor         leftDrive   = null;
-    private DcMotor         rightDrive  = null;
-
+   /* private DcMotor         leftDrive   = null;
+    private DcMotor         rightDrive  = null;*/
+   private DcMotor frontLeftDrive = null;
+    private DcMotor backLeftDrive = null;
+    private DcMotor frontRightDrive = null;
+    private DcMotor backRightDrive = null;
+    private DcMotorEx launcher = null;
+    private DcMotor intake = null;
+    private CRServo leftIntakeServo = null;
+    private CRServo rightIntakeServo = null;
+    private CRServo windmillServo = null;
     private ElapsedTime     runtime = new ElapsedTime();
 
     // Calculate the COUNTS_PER_INCH for your specific drive train.
@@ -94,25 +104,41 @@ public class BasicAutoMode extends LinearOpMode {
     public void runOpMode() {
 
         // Initialize the drive system variables.
-        leftDrive  = hardwareMap.get(DcMotor.class, "left_drive");
-        rightDrive = hardwareMap.get(DcMotor.class, "right_drive");
+        frontLeftDrive = hardwareMap.get(DcMotor.class, "front_left_drive");
+        frontRightDrive = hardwareMap.get(DcMotor.class, "front_right_drive");
+        backLeftDrive = hardwareMap.get(DcMotor.class, "back_left_drive");
+        backRightDrive = hardwareMap.get(DcMotor.class, "back_right_drive");
+        intake = hardwareMap.get(DcMotor.class, "intake");
+        launcher = hardwareMap.get(DcMotorEx.class, "launcher");
+        windmillServo = hardwareMap.get(CRServo.class, "windmillServo");
+        leftIntakeServo = hardwareMap.get(CRServo.class, "left_intake_servo");
+        rightIntakeServo = hardwareMap.get(CRServo.class, "right_intake_servo");
 
         // To drive forward, most robots need the motor on one side to be reversed, because the axles point in opposite directions.
         // When run, this OpMode should start both motors driving forward. So adjust these two lines based on your first test drive.
         // Note: The settings here assume direct drive on left and right wheels.  Gear Reduction or 90 Deg drives may require direction flips
-        leftDrive.setDirection(DcMotor.Direction.REVERSE);
-        rightDrive.setDirection(DcMotor.Direction.FORWARD);
+        frontLeftDrive.setDirection(DcMotor.Direction.REVERSE);
+        backLeftDrive.setDirection(DcMotor.Direction.REVERSE);
+        frontRightDrive.setDirection(DcMotor.Direction.FORWARD);
+        backRightDrive.setDirection(DcMotor.Direction.FORWARD);
 
-        leftDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        rightDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        frontLeftDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        frontRightDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        backLeftDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        backRightDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
-        leftDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        rightDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        frontLeftDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        frontRightDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        backLeftDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        backRightDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         // Send telemetry message to indicate successful Encoder reset
-        telemetry.addData("Starting at",  "%7d :%7d",
-                leftDrive.getCurrentPosition(),
-                rightDrive.getCurrentPosition());
+        telemetry.addData("Starting at",  "%7d :%7d");
+                frontLeftDrive.getCurrentPosition();
+                frontRightDrive.getCurrentPosition();
+                backLeftDrive.getCurrentPosition();
+                backRightDrive.getCurrentPosition();
+
         telemetry.update();
 
         // Wait for the game to start (driver presses START)
@@ -122,16 +148,16 @@ public class BasicAutoMode extends LinearOpMode {
         // Note: Reverse movement is obtained by setting a negative distance (not speed)
 
         //Code launching sequence
-        encoderDrive(DRIVE_SPEED,  50,  50, 5.0);  // S1: Forward 10 Inches with 5 Sec timeout
-        encoderDrive(TURN_SPEED,   12, -12, 4.0);  // S2: Turn Right 12 Inches with 4 Sec timeout
-        encoderDrive(DRIVE_SPEED,  50,  50, 5.0);  // S3: Forward 50 Inches with 5 Sec timeout
-        encoderDrive(TURN_SPEED,   12, -12, 4.0);  // S4: Turn Right 12 Inches with 4 Sec timeout
-        encoderDrive(DRIVE_SPEED, 10, 10, 4.0);  // S5: Forward 10 Inches with 4 Sec timeout
-        encoderDrive(DRIVE_SPEED, -10, -10, 4.0);  // S6: Reverse 10 Inches with 4 Sec timeout
-        encoderDrive(TURN_SPEED,   -12, 12, 4.0);  // S7: Turn Left 12 Inches with 4 Sec timeout
-        encoderDrive(DRIVE_SPEED,12,12,4.0 );  // S8: Forward 50 Inches with 5 Sec timeout
-        encoderDrive(TURN_SPEED, -12,12,4.0);  // S9: Turn Right 12 Inches with 4 Sec timeout
-        encoderDrive(DRIVE_SPEED, -50,-50,5.0);  //S10:Reverse 50 Inches
+        encoderDrive(DRIVE_SPEED,  36,  36, 5.0);  // S1: Forward 36 Inches with 5 Sec timeout
+        encoderDrive(TURN_SPEED,   12.5, -12.5, 4.0);  // S2: Turn Right 12.5 Inches (or 90*) with 4 Sec timeout
+        encoderDrive(DRIVE_SPEED,  34,  34, 5.0);  // S3: Forward 34 Inches with 5 Sec timeout
+        encoderDrive(TURN_SPEED,   12.5, -12.5, 4.0);  // S4: Turn Right 12.5 Inches with 4 Sec timeout
+        encoderDrive(DRIVE_SPEED, 36, 36, 4.0);  // S5: Forward 36 Inches with 4 Sec timeout
+        encoderDrive(DRIVE_SPEED, -36, -36, 4.0);  // S6: Forward 24 Inches with 4 Sec timeout
+        encoderDrive(TURN_SPEED,   -12.5, 12.5, 4.0);  // S7: Turn Left 12 Inches with 4 Sec timeout
+        encoderDrive(DRIVE_SPEED,-34,-34,4.0 );  // S8: Backward 34 Inches with 5 Sec timeout
+        encoderDrive(TURN_SPEED, -12.5,12.5,4.0);  // S9: Turn Left 12.5 Inches with 4 Sec timeout
+        encoderDrive(DRIVE_SPEED, -36,-36,5.0);  //S10:Reverse 36 Inches
         //Code launching sequence
 
         telemetry.addData("Path", "Complete");
@@ -157,19 +183,23 @@ public class BasicAutoMode extends LinearOpMode {
         if (opModeIsActive()) {
 
             // Determine new target position, and pass to motor controller
-            newLeftTarget = leftDrive.getCurrentPosition() + (int)(leftInches * COUNTS_PER_INCH);
-            newRightTarget = rightDrive.getCurrentPosition() + (int)(rightInches * COUNTS_PER_INCH);
-            leftDrive.setTargetPosition(newLeftTarget);
-            rightDrive.setTargetPosition(newRightTarget);
+            newLeftTarget = frontLeftDrive.getCurrentPosition() + (int)(leftInches * COUNTS_PER_INCH);
+            newRightTarget = frontRightDrive.getCurrentPosition() + (int)(rightInches * COUNTS_PER_INCH);
+            backLeftDrive.setTargetPosition(newLeftTarget);
+            backRightDrive.setTargetPosition(newRightTarget);
 
             // Turn On RUN_TO_POSITION
-            leftDrive.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-            rightDrive.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-
+            frontLeftDrive.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            frontRightDrive.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            backLeftDrive.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            backRightDrive.setMode(DcMotor.RunMode.RUN_TO_POSITION);
             // reset the timeout time and start motion.
             runtime.reset();
-            leftDrive.setPower(Math.abs(speed));
-            rightDrive.setPower(Math.abs(speed));
+            frontLeftDrive.setPower(Math.abs(speed));
+            frontRightDrive.setPower(Math.abs(speed));
+            backLeftDrive.setPower(Math.abs(speed));
+            backRightDrive.setPower(Math.abs(speed));
+
 
             // keep looping while we are still active, and there is time left, and both motors are running.
             // Note: We use (isBusy() && isBusy()) in the loop test, which means that when EITHER motor hits
@@ -179,22 +209,27 @@ public class BasicAutoMode extends LinearOpMode {
             // onto the next step, use (isBusy() || isBusy()) in the loop test.
             while (opModeIsActive() &&
                     (runtime.seconds() < timeoutS) &&
-                    (leftDrive.isBusy() && rightDrive.isBusy())) {
+                    (frontLeftDrive.isBusy() && frontRightDrive.isBusy())) {
 
                 // Display it for the driver.
                 telemetry.addData("Running to",  " %7d :%7d", newLeftTarget,  newRightTarget);
                 telemetry.addData("Currently at",  " at %7d :%7d",
-                        leftDrive.getCurrentPosition(), rightDrive.getCurrentPosition());
+                        backLeftDrive.getCurrentPosition(), backRightDrive.getCurrentPosition());
                 telemetry.update();
             }
 
             // Stop all motion;
-            leftDrive.setPower(0);
-            rightDrive.setPower(0);
+            frontLeftDrive.setPower(0);
+            frontRightDrive.setPower(0);
+            backLeftDrive.setPower(0);
+            backRightDrive.setPower(0);
 
             // Turn off RUN_TO_POSITION
-            leftDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-            rightDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+            frontLeftDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+            frontRightDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+            backLeftDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+            backRightDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+
 
             sleep(250);   // optional pause after each move.
         }
