@@ -32,6 +32,7 @@ package org.firstinspires.ftc.teamcode.test;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 /*
@@ -56,6 +57,7 @@ public class TestDriveMotors extends OpMode
     private DcMotor leftRearDrive = null;
     private DcMotor rightFrontDrive = null;
     private DcMotor rightRearDrive = null;
+    private DcMotor intake = null;
 
     /*
      * Code to run ONCE when the driver hits INIT
@@ -69,6 +71,7 @@ public class TestDriveMotors extends OpMode
         leftRearDrive  = hardwareMap.get(DcMotor.class, "back_left_drive");
         rightFrontDrive = hardwareMap.get(DcMotor.class, "front_right_drive");
         rightRearDrive = hardwareMap.get(DcMotor.class, "back_right_drive");
+        intake = hardwareMap.get(DcMotor.class, "intake");
 
         // To drive forward, most robots need the motor on one side to be reversed, because the axles point in opposite directions.
         // Pushing the left stick forward MUST make robot go forward. So adjust these two lines based on your first test drive.
@@ -77,12 +80,14 @@ public class TestDriveMotors extends OpMode
         leftFrontDrive.setDirection(DcMotor.Direction.REVERSE);
         leftRearDrive.setDirection(DcMotor.Direction.REVERSE);
         rightRearDrive.setDirection(DcMotor.Direction.REVERSE);
+        rightFrontDrive.setDirection(DcMotor.Direction.FORWARD);
 
         // Reset the motor encoder so that it reads zero ticks
         leftFrontDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         leftRearDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         rightFrontDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         rightRearDrive.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+
 
         // Required if you use STOP_AND_RESET_ENCODER
         // Note, RUN_WITHOUT_ENCODER does not disable the encoder; instead tells the SDK not to use the motor encoder
@@ -127,12 +132,14 @@ public class TestDriveMotors extends OpMode
         double rearLeftPower   = gamepad1.a ? 0.4 : 0.0;  // A or PS4: X (cross)
         double frontRightPower = gamepad1.y ? 0.4 : 0.0;  // Y or PS4: ∆ (triangle)
         double rearRightPower  = gamepad1.b ? 0.4 : 0.0;  // B or PS4: O (circle)
+        double intakePower = gamepad1.dpad_up ? 0.4 : 0.0;
 
         // Write effectors
         leftFrontDrive.setPower(frontLeftPower);
         rightFrontDrive.setPower(frontRightPower);
         leftRearDrive.setPower(rearLeftPower);
         rightRearDrive.setPower(rearRightPower);
+        intake.setPower(intakePower);
 
         // Update telemetry
         telemetry.addData("Status", "Run Time: " + runtime.toString());
@@ -151,7 +158,9 @@ public class TestDriveMotors extends OpMode
         telemetry.addLine()
                 .addData("RearRight Power", "%4.2f", rearRightPower)
                 .addData("RearRight Encoder ", "%s", rightRearDrive.getCurrentPosition());
-        
+        telemetry.addLine()
+                .addData("Intake Power", "%4.2f", intakePower)
+                .addData("Intake Encoder ", "%s", intake.getCurrentPosition());
         telemetry.update();
     }
 

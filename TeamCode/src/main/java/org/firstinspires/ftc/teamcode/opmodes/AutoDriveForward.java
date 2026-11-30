@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.opmodes;
 
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -29,9 +28,9 @@ import com.qualcomm.robotcore.util.ElapsedTime;
      * Remove or comment out the @Disabled line to add this OpMode to the Driver Station OpMode list
      */
 
-    @Autonomous(name="Robot: Auto Drive By Time", group="Robot")
+    @Autonomous(name="Robot: Auto Drive By Time, forward", group="Robot")
     //@Disabled
-    public class AutoModeNew extends LinearOpMode {
+    public class AutoDriveForward extends LinearOpMode {
 
         /* Declare OpMode members. */
         private DcMotor frontLeftDrive = null;
@@ -45,9 +44,11 @@ import com.qualcomm.robotcore.util.ElapsedTime;
         private CRServo windmillServo = null;
         private ElapsedTime runtime = new ElapsedTime();
 
+        public final int LAUNCHER_TARGET_VELOCITY = 1250; //2678 RPM
+        public final int LAUNCHER_MIN_VELOCITY = 1200; //2571 RPM
 
-        static final double     FORWARD_SPEED = 0.4;
-        static final double     TURN_SPEED    = 0.3;
+        static final double FORWARD_SPEED = 0.4;
+        static final double TURN_SPEED = 0.3;
 
         @Override
         public void runOpMode() {
@@ -71,6 +72,10 @@ import com.qualcomm.robotcore.util.ElapsedTime;
             frontRightDrive.setDirection(DcMotor.Direction.FORWARD);
             backRightDrive.setDirection(DcMotor.Direction.REVERSE);
 
+            leftIntakeServo.setDirection(DcMotorSimple.Direction.FORWARD);
+            rightIntakeServo.setDirection(DcMotorSimple.Direction.REVERSE);
+            windmillServo.setDirection(DcMotorSimple.Direction.REVERSE);
+
             // Send telemetry message to signify robot waiting;
             telemetry.addData("Status", "Ready to run");    //
             telemetry.update();
@@ -80,17 +85,32 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
             // Step through each leg of the path, ensuring that the OpMode has not been stopped along the way.
 
-            // Step 1:  Drive forward for 3 seconds
-            frontLeftDrive.setPower(FORWARD_SPEED);
-            frontRightDrive.setPower(FORWARD_SPEED);
-            backLeftDrive.setPower(FORWARD_SPEED);
-            backRightDrive.setPower(FORWARD_SPEED);
+            // Step 1: Launch pollen for 10 seconds
+            launcher.setVelocity(LAUNCHER_TARGET_VELOCITY);
+            //if (launcher.getVelocity() > LAUNCHER_MIN_VELOCITY) {
+            windmillServo.setPower(-1);
+               // }
+                runtime.reset();
+                while (opModeIsActive() && (runtime.seconds() < 7)) {
+                    telemetry.addData("Flywheel Velocity", launcher.getVelocity());
+                    telemetry.addData("Windmill Power", windmillServo.getPower());
+                    telemetry.addData("Path", "Leg 1: %4.1f S Elapsed", runtime.seconds());
+                    telemetry.update();
+                }
 
-            runtime.reset();
-            while (opModeIsActive() && (runtime.seconds() < 1.0)) {
-                telemetry.addData("Path", "Leg 1: %4.1f S Elapsed", runtime.seconds());
-                telemetry.update();
-            }
+                // Step 2:  Drive forward for 0.75 seconds
+                launcher.setVelocity(0);
+                windmillServo.setPower(0);
+                frontLeftDrive.setPower(-FORWARD_SPEED);
+                frontRightDrive.setPower(-FORWARD_SPEED);
+                backLeftDrive.setPower(-FORWARD_SPEED);
+                backRightDrive.setPower(-FORWARD_SPEED);
+
+                runtime.reset();
+                while (opModeIsActive() && (runtime.seconds() < 1)) {
+                    telemetry.addData("Path", "Leg 2: %4.1f S Elapsed", runtime.seconds());
+                    telemetry.update();
+                }
 /*
             // Step 2:  Spin right for 1.3 seconds
             frontLeftDrive.setPower(TURN_SPEED);
@@ -114,14 +134,14 @@ import com.qualcomm.robotcore.util.ElapsedTime;
                 telemetry.update();
             }
 */
-            // Step 4:  Stop
-            frontLeftDrive.setPower(0);
-            frontRightDrive.setPower(0);
-            backLeftDrive.setPower(0);
-            backRightDrive.setPower(0);
+                // Step 4:  Stop
+                frontLeftDrive.setPower(0);
+                frontRightDrive.setPower(0);
+                backLeftDrive.setPower(0);
+                backRightDrive.setPower(0);
 
-            telemetry.addData("Path", "Complete");
-            telemetry.update();
-            sleep(1000);
+                telemetry.addData("Path", "Complete");
+                telemetry.update();
+                sleep(1000);
+            }
         }
-    }
