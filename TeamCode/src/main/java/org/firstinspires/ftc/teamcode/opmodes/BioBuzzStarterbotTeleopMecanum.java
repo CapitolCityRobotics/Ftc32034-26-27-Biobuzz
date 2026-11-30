@@ -94,7 +94,7 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
 
 
     // This declares the IMU needed to get the current direction the robot is facing
-    //IMU imu;
+    IMU imu;
 
     // Create a variable to set to the intake.
     double intakePower;
@@ -170,7 +170,7 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
         rightIntakeServo.setDirection(DcMotorSimple.Direction.REVERSE);
         windmillServo.setDirection(DcMotorSimple.Direction.FORWARD);
 
-        /*
+
         imu = hardwareMap.get(IMU.class, "imu");
         // This needs to be changed to match the orientation on your robot
         // NEED TO COME BACK TO THIS
@@ -181,7 +181,7 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
        RevHubOrientationOnRobot orientationOnRobot = new
                RevHubOrientationOnRobot(logoDirection, usbDirection);
        imu.initialize(new IMU.Parameters(orientationOnRobot));
-       */
+
 
         /*
          * Tell the driver that initialization is complete.
@@ -229,7 +229,7 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
          */
         // If you press the A button, then you reset the Yaw to be zero from the way
         // the robot is currently pointing
-        /*if (gamepad1.a) {
+        if (gamepad1.a) {
             imu.resetYaw();
         }
         // If you press the left bumper, you get a drive from the point of view of the robot
@@ -241,7 +241,7 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
         }
         else {
             driveFieldRelative(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
-        }*/
+        }
 
         mecanumDrive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
 
@@ -279,6 +279,7 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
         telemetry.addData("Motors", "left (%.2f), right (%.2f)", leftFrontPower, rightFrontPower);
         telemetry.addData("Triggers", "left (%.2f, right (%.2f)",gamepad1.left_trigger, gamepad1.right_trigger);
         telemetry.addData("Flywheel Velocity", launcher.getVelocity());
+        telemetry.addData("Intake", intake.getPower());
     }
 
     /*
@@ -315,7 +316,7 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
     }
 
     // This routine drives the robot field relative
-    /*private void driveFieldRelative(double forward, double right, double rotate) {
+    private void driveFieldRelative(double forward, double right, double rotate) {
         // First, convert direction being asked to drive to polar coordinates
         double theta = Math.atan2(forward, right);
         double r = Math.hypot(right, forward);
@@ -331,7 +332,7 @@ public class BioBuzzStarterbotTeleopMecanum extends OpMode {
         // Finally, call the drive method with robot relative forward and right amounts
         mecanumDrive(newForward, newRight, rotate);
     }
-*/
+
     void launch() {
         /*
          * Calling gamepad1.right_bumper returns a boolean which will be true if the bumper is
